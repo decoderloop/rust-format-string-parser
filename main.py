@@ -13,6 +13,12 @@ def main():
 
     print(parser.template().parse(b"\x80\x10\x00hello world!!!!!\xc0\x00"))
 
+    print(
+        parser.template().parse(
+            bytes.fromhex("114361707475726564207374646f75743a20c0010a00")
+        )
+    )
+
 
 if __name__ == "__main__":
     main()
