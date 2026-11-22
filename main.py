@@ -12,6 +12,7 @@ from construct import (
     IfThenElse,
     Int16ul,
     this,
+    Peek,
 )
 
 
@@ -118,10 +119,59 @@ def placeholder() -> Struct:
     )
 
 
+def template_piece() -> Struct:
+    """
+    https://github.com/rust-lang/rust/blob/cfbdc2c36d002ed80dbc1cd918d84f6c18e901be/library/core/src/fmt/mod.rs#L626
+    ```
+    2) Placeholders representation (e.g. format_args!("hello {name}\n"))
+                ┌────────────────────────────────┐
+      template: │           *const u8            │ ─▷ b"\x06hello \x80\x01\n\x00"
+                ├────────────────────────────────┤
+      args:     │     &'a [Argument<'a>; _]     0│ (lower bit is 0 due to alignment of Argument type)
+                └────────────────────────────────┘
+      In this representation, the template is a byte sequence encoding both the literal string pieces
+      and the placeholders (including their options/flags).
+
+      The `args` pointer points to an array of `fmt::Argument<'a>` values, of sufficient length to
+      match the placeholders in the template.
+
+      `fmt::Arguments::new()` constructs this representation from a template byte slice and a slice
+      of arguments. This function is unsafe, as the template is assumed to be valid and the args
+      slice is assumed to have elements matching the template.
+
+      The template byte sequence is the concatenation of parts of the following types:
+      - Literal string piece: Pieces that must be formatted verbatim (e.g. "hello " and "\n" in "hello {name}\n") appear literally in the template byte sequence, prefixed by their length. [...]
+      - Placeholder: Placeholders (e.g. `{name}` in "hello {name}") are represented as a byte with the highest two bits set [...]
+      - End:
+            A single zero byte marks the end of the template:
+            ┌───┐
+            │ 0 │ ("\0")
+            └───┘
+
+            (Note that a zero byte may also occur naturally as part of the string pieces or flags,
+            width, precision and arg_index fields above. That is, the template byte sequence ends
+            with a 0 byte, but isn't terminated by the first 0 byte.)
+    ```
+    """
+    return Struct(
+        "_placeholder_indicator" / Peek(Byte),
+        "template_piece"
+        / IfThenElse(
+            this._placeholder_indicator & 0b_1100_0000 == 0b_1100_0000,
+            placeholder(),
+            string_literal(),
+        ),
+    )
+
+
 def main():
     print(string_literal().parse(b"\x06hello "))
     print(string_literal().parse(b"\x80\x10\x00hello world!!!!!"))
     print(placeholder().parse(b"\xc0"))
+
+    print(template_piece().parse(b"\x06hello "))
+    print(template_piece().parse(b"\x80\x10\x00hello world!!!!!"))
+    print(template_piece().parse(b"\xc0"))
 
 
 if __name__ == "__main__":
