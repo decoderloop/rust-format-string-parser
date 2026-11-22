@@ -13,6 +13,8 @@ from construct import (
     Int16ul,
     this,
     Peek,
+    Switch,
+    RepeatUntil,
 )
 
 
@@ -153,14 +155,34 @@ def template_piece() -> Struct:
             with a 0 byte, but isn't terminated by the first 0 byte.)
     ```
     """
+
+    def determine_piece_type(piece_type_indicator_byte: int) -> str:
+        if piece_type_indicator_byte == 0:
+            return "end_indicator"
+        if piece_type_indicator_byte & 0b_1100_0000 == 0b_1100_0000:
+            return "placeholder"
+        else:
+            return "string_literal"
+
     return Struct(
-        "_placeholder_indicator" / Peek(Byte),
+        "_piece_type_indicator" / Peek(Byte),
         "template_piece"
-        / IfThenElse(
-            this._placeholder_indicator & 0b_1100_0000 == 0b_1100_0000,
-            placeholder(),
-            string_literal(),
+        / Switch(
+            lambda ctx: determine_piece_type(ctx._piece_type_indicator),
+            {
+                "end_indicator": Flag,
+                "placeholder": placeholder(),
+                "string_literal": string_literal(),
+            },
         ),
+    )
+
+
+def template():
+    return RepeatUntil(
+        lambda obj, parsed_element_list, context: parsed_element_list[-1].template_piece
+        is False,
+        "template_piece" / template_piece(),
     )
 
 
@@ -172,6 +194,9 @@ def main():
     print(template_piece().parse(b"\x06hello "))
     print(template_piece().parse(b"\x80\x10\x00hello world!!!!!"))
     print(template_piece().parse(b"\xc0"))
+    print(template_piece().parse(b"\x00"))
+
+    print(template().parse(b"\x80\x10\x00hello world!!!!!\xc0\x00"))
 
 
 if __name__ == "__main__":
