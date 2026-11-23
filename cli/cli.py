@@ -1,0 +1,10 @@
+from rust_format_string_helper import parser
+import click
+
+@click.command()
+@click.argument('hex_bytes', help="Hex-encoded bytes to parse")
+def cli(hex_bytes):
+    click.echo(parser.template().parse(bytes.fromhex(hex_bytes)))
+
+if __name__ == "__main__":
+    cli()

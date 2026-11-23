@@ -8,6 +8,11 @@ dependencies = [
     "construct>=2.10.70",
 ]
 
+[project.optional-dependencies]
+cli = [
+    "click>=8.5.1",
+]
+
 [dependency-groups]
 dev = [
     "construct-typing>=0.8.1",
