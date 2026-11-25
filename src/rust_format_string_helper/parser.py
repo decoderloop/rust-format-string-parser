@@ -3,6 +3,7 @@ from construct import (
     Byte,
     Bytes,
     Computed,
+    ExprValidator,
     Flag,
     Struct,
     BitsInteger,
@@ -105,7 +106,8 @@ def placeholder() -> Struct:
         "field_flags"
         / Bitwise(
             Struct(
-                "placeholder_signature" / BitsInteger(2),
+                "placeholder_signature"
+                / ExprValidator(BitsInteger(2), lambda obj, _ctx: obj == 0b11),
                 "precision_indirect" / Flag,
                 "width_indirect" / Flag,
                 "arg_index_present" / Flag,
