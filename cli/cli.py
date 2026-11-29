@@ -1,4 +1,4 @@
-from rust_format_string_helper import parser
+from rust_format_string_parser import parser
 import click
 
 

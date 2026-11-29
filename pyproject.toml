@@ -1,5 +1,5 @@
 [project]
-name = "rust-format-string-decoding-helper"
+name = "rust-format-string-parser"
 version = "0.1.0"
 description = "Library for parsing the Rust fmt::Arguments encoding format present after Rust 1.93.0"
 readme = "README.md"
