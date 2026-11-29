@@ -76,7 +76,7 @@ def test_template_parsing_single_placeholder():
     format_args!("{}", var);
     ```
     """
-    assert parser.template().parse(b"\xc0\x00") == ListContainer(
+    assert parser.parse_template(b"\xc0\x00") == ListContainer(
         [
             Container(
                 template_piece=Container(
@@ -93,7 +93,7 @@ def test_template_parsing_single_placeholder():
                     flags=None,
                     width=None,
                     precision=None,
-                    arg_index=None,
+                    arg_index=0,
                 )
             ),
             Container(
@@ -111,7 +111,7 @@ def test_template_parsing_single_string_literal_single_placeholder():
     format_args!("hello world!!!!!{}", var);
     ```
     """
-    assert parser.template().parse(
+    assert parser.parse_template(
         b"\x80\x10\x00hello world!!!!!\xc0\x00"
     ) == ListContainer(
         [
@@ -136,7 +136,7 @@ def test_template_parsing_single_string_literal_single_placeholder():
                     flags=None,
                     width=None,
                     precision=None,
-                    arg_index=None,
+                    arg_index=0,
                 )
             ),
             Container(
@@ -154,7 +154,7 @@ def test_template_parsing_multiple_string_literal_single_placeholder():
     println!("Captured stdout: {}", var);
     ```
     """
-    assert parser.template().parse(
+    assert parser.parse_template(
         bytes.fromhex("114361707475726564207374646f75743a20c0010a00")
     ) == ListContainer(
         [
@@ -179,7 +179,7 @@ def test_template_parsing_multiple_string_literal_single_placeholder():
                     flags=None,
                     width=None,
                     precision=None,
-                    arg_index=None,
+                    arg_index=0,
                 )
             ),
             Container(
@@ -204,7 +204,7 @@ def test_template_parsing_multiple_string_literal_single_placeholder():
     debug!("add_parsable_certificates processed {valid_count} valid and {invalid_count} invalid certs");
     ```
     """
-    assert parser.template().parse(
+    assert parser.parse_template(
         bytes.fromhex(
             "246164645f7061727361626c655f6365727469666963617465732070726f63657373656420c00b2076616c696420616e6420c00e20696e76616c696420636572747300"
         )
@@ -233,7 +233,7 @@ def test_template_parsing_multiple_string_literal_single_placeholder():
                     flags=None,
                     width=None,
                     precision=None,
-                    arg_index=None,
+                    arg_index=0,
                 )
             ),
             Container(
@@ -257,7 +257,7 @@ def test_template_parsing_multiple_string_literal_single_placeholder():
                     flags=None,
                     width=None,
                     precision=None,
-                    arg_index=None,
+                    arg_index=1,
                 )
             ),
             Container(
