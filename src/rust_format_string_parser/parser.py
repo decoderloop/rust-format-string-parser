@@ -1,4 +1,6 @@
 import enum
+import io
+
 from construct import (
     Bitwise,
     Byte,
@@ -262,6 +264,26 @@ def template():
 
 def parse_template(data: bytes):
     parsed = template().parse(data)
+    # Post-process to get arg indices
+    # TODO: What happens when we have a placeholder field where
+    # arg_index_present is True, with a set value of say 17,
+    # followed by a field where
+    # arg_index_present is False, with no set value?
+    # What should the value of arg_index be for the second field?
+    # Should it increment from where the "last" arg_index_present was,
+    # i.e. should it have a value of 18?
+    current_arg_idx = 0
+    for item in parsed:
+        if item.template_piece.template_piece_type is TemplatePieceType.Placeholder:
+            if item.template_piece.field_flags.arg_index_present:
+                pass
+            else:
+                item.template_piece.arg_index = current_arg_idx
+                current_arg_idx += 1
+    return parsed
+
+def parse_template_from_stream(stream: io.BytesIO):
+    parsed = template().parse_stream(stream)
     # Post-process to get arg indices
     # TODO: What happens when we have a placeholder field where
     # arg_index_present is True, with a set value of say 17,
