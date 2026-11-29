@@ -17,6 +17,7 @@ from construct import (
     Peek,
     Switch,
     RepeatUntil,
+    BitStruct,
 )
 
 
@@ -55,6 +56,60 @@ def string_literal() -> Struct:
             ),
             Struct("len" / Int16ul, "bytes" / Bytes(this.len)),
         ),
+    )
+
+
+def formatting_option_flags() -> BitStruct:
+    """
+    https://github.com/rust-lang/rust/blob/cfbdc2c36d002ed80dbc1cd918d84f6c18e901be/library/core/src/fmt/mod.rs#L288
+    ```
+    /// Options for formatting.
+    ///
+    /// `FormattingOptions` is a [`Formatter`] without an attached [`Write`] trait.
+    /// It is mainly used to construct `Formatter` instances.
+    #[derive(Copy, Clone, Debug, PartialEq, Eq)]
+    #[unstable(feature = "formatting_options", issue = "118117")]
+    pub struct FormattingOptions {
+        /// Flags, with the following bit fields:
+        ///
+        /// ```text
+        ///   31  30  29  28  27  26  25  24  23  22  21  20                              0
+        /// ┌───┬───────┬───┬───┬───┬───┬───┬───┬───┬───┬──────────────────────────────────┐
+        /// │ 0 │ align │ p │ w │ X?│ x?│'0'│ # │ - │ + │               fill               │
+        /// └───┴───────┴───┴───┴───┴───┴───┴───┴───┴───┴──────────────────────────────────┘
+        ///   │     │     │   │  └─┬───────────────────┘ └─┬──────────────────────────────┘
+        ///   │     │     │   │    │                       └─ The fill character (21 bits char).
+        ///   │     │     │   │    └─ The debug upper/lower hex, zero pad, alternate, and plus/minus flags.
+        ///   │     │     │   └─ Whether a width is set. (The value is stored separately.)
+        ///   │     │     └─ Whether a precision is set. (The value is stored separately.)
+        ///   │     ├─ 0: Align left. (<)
+        ///   │     ├─ 1: Align right. (>)
+        ///   │     ├─ 2: Align center. (^)
+        ///   │     └─ 3: Alignment not set. (default)
+        ///   └─ Always zero.
+        /// ```
+        // Note: This could use a pattern type with range 0x0000_0000..=0x7dd0ffff.
+        // It's unclear if that's useful, though.
+        flags: u32,
+        /// Width if width flag (bit 27) above is set. Otherwise, always 0.
+        width: u16,
+        /// Precision if precision flag (bit 28) above is set. Otherwise, always 0.
+        precision: u16,
+    }
+    ```
+    """
+    return BitStruct(
+        "signature" / Flag,
+        "alignment" / BitsInteger(2), # Corresponds to the '<', '>', '^' formatting parameters, for specifying alignment, as documented in https://doc.rust-lang.org/std/fmt/#fillalignment
+        "precision_present" / Flag,
+        "width_present" / Flag,
+        "debug_upper_hex" / Flag,  # Corresponds to the 'X?' formatting parameter, for specifying Debug with upper-case hexadecimal integers, as documented in https://doc.rust-lang.org/std/fmt/#formatting-traits
+        "debug_lower_hex" / Flag,  # Corresponds to the 'x?' formatting parameter, for specifying Debug with lower-case hexadecimal integers, as documented in https://doc.rust-lang.org/std/fmt/#formatting-traits
+        "zero_pad" / Flag,  # Corresponds to the '0' formatting parameter, for specifying zero-padding, as documented in https://doc.rust-lang.org/std/fmt/#sign0
+        "alternate" / Flag,  # Corresponds to the '#' formatting parameter, for specifying the "alternate" form of printing, as documented in https://doc.rust-lang.org/std/fmt/#sign0
+        "minus" / Flag,  # Corresponds to the '-' formatting parameter, which is currently unused, as documented in https://doc.rust-lang.org/std/fmt/#sign0
+        "plus" / Flag,  # Corresponds to the '+' formatting parameter, for specifying that the sign should always be printed, as documented in https://doc.rust-lang.org/std/fmt/#sign0
+        "fill" / BitsInteger(21), # Corresponds to the [fill] formatting parameter, for specifying the fill character to use when printing with alignment, as documented in https://doc.rust-lang.org/std/fmt/#fillalignment
     )
 
 
@@ -119,16 +174,21 @@ def placeholder() -> Struct:
                 "flags_present" / Flag,
             )
         ),
-        "flags" / Bytewise(If(this.field_flags.flags_present is True, Int32ul)),
+        "flags"
+        / Bytewise(
+            If(this.field_flags.flags_present is True, formatting_option_flags())
+        ),
         "width" / Bytewise(If(this.field_flags.width_present is True, Int16ul)),
         "precision" / Bytewise(If(this.field_flags.width_present is True, Int16ul)),
         "arg_index" / Bytewise(If(this.field_flags.arg_index_present is True, Int16ul)),
     )
 
+
 def end_indicator():
     return Struct(
         "template_piece_type" / Computed(TemplatePieceType.EndIndicator),
     )
+
 
 class TemplatePieceType(enum.Enum):
     EndIndicator = enum.auto()
