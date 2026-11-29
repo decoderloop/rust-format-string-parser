@@ -44,6 +44,7 @@ def string_literal() -> Struct:
     ```
     """
     return Struct(
+        "template_piece_type" / Computed(TemplatePieceType.StringLiteral),
         "_len_indicator" / Byte,
         "literal_data"
         / IfThenElse(
@@ -104,6 +105,7 @@ def placeholder() -> Struct:
     ```
     """
     return Struct(
+        "template_piece_type" / Computed(TemplatePieceType.Placeholder),
         "field_flags"
         / Bitwise(
             Struct(
@@ -123,6 +125,10 @@ def placeholder() -> Struct:
         "arg_index" / Bytewise(If(this.field_flags.arg_index_present is True, Int16ul)),
     )
 
+def end_indicator():
+    return Struct(
+        "template_piece_type" / Computed(TemplatePieceType.EndIndicator),
+    )
 
 class TemplatePieceType(enum.Enum):
     EndIndicator = enum.auto()
@@ -179,7 +185,7 @@ def template_piece() -> Struct:
         / Switch(
             lambda ctx: determine_piece_type(ctx._piece_type_indicator),
             {
-                TemplatePieceType.EndIndicator: Flag,
+                TemplatePieceType.EndIndicator: end_indicator(),
                 TemplatePieceType.Placeholder: placeholder(),
                 TemplatePieceType.StringLiteral: string_literal(),
             },
@@ -189,7 +195,6 @@ def template_piece() -> Struct:
 
 def template():
     return RepeatUntil(
-        lambda obj, parsed_element_list, context: parsed_element_list[-1].template_piece
-        is False,
+        lambda obj, parsed_element_list, context: parsed_element_list[-1].template_piece.template_piece_type == TemplatePieceType.EndIndicator,
         "template_piece" / template_piece(),
     )
