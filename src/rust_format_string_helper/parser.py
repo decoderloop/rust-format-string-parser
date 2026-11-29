@@ -1,3 +1,4 @@
+import enum
 from construct import (
     Bitwise,
     Byte,
@@ -123,6 +124,12 @@ def placeholder() -> Struct:
     )
 
 
+class TemplatePieceType(enum.Enum):
+    EndIndicator = enum.auto()
+    Placeholder = enum.auto()
+    StringLiteral = enum.auto()
+
+
 def template_piece() -> Struct:
     """
     https://github.com/rust-lang/rust/blob/cfbdc2c36d002ed80dbc1cd918d84f6c18e901be/library/core/src/fmt/mod.rs#L626
@@ -158,13 +165,13 @@ def template_piece() -> Struct:
     ```
     """
 
-    def determine_piece_type(piece_type_indicator_byte: int) -> str:
+    def determine_piece_type(piece_type_indicator_byte: int) -> TemplatePieceType:
         if piece_type_indicator_byte == 0:
-            return "end_indicator"
+            return TemplatePieceType.EndIndicator
         if piece_type_indicator_byte & 0b_1100_0000 == 0b_1100_0000:
-            return "placeholder"
+            return TemplatePieceType.Placeholder
         else:
-            return "string_literal"
+            return TemplatePieceType.StringLiteral
 
     return Struct(
         "_piece_type_indicator" / Peek(Byte),
@@ -172,9 +179,9 @@ def template_piece() -> Struct:
         / Switch(
             lambda ctx: determine_piece_type(ctx._piece_type_indicator),
             {
-                "end_indicator": Flag,
-                "placeholder": placeholder(),
-                "string_literal": string_literal(),
+                TemplatePieceType.EndIndicator: Flag,
+                TemplatePieceType.Placeholder: placeholder(),
+                TemplatePieceType.StringLiteral: string_literal(),
             },
         ),
     )
