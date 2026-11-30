@@ -1,5 +1,9 @@
 [project]
 name = "rust-format-string-parser"
+authors = [
+    { name = "Decoder Loop Technologies", email = "contact@decoderloop.com" },
+    { name = "Cindy Xiao", email = "contact@decoderloop.com" },
+]
 version = "0.1.0"
 description = "Library for parsing the Rust fmt::Arguments encoding format present after Rust 1.93.0"
 readme = "README.md"
