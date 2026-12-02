@@ -1,3 +1,4 @@
+import construct
 import enum
 import io
 
@@ -22,6 +23,7 @@ from construct import (
     BitStruct,
 )
 
+construct.setGlobalPrintFullStrings(enabled=True)
 
 def string_literal() -> Struct:
     """
