@@ -27,17 +27,17 @@ Options:
 
 ```
 $ python cli/cli.py 246164645f7061727361626c655f6365727469666963617465732070726f63657373656420c00b2076616c696420616e6420c00e20696e76616c696420636572747300
-ListContainer:
-    Container:
-        template_piece = Container:
+ListContainer: 
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.StringLiteral
-            literal_data = Container:
+            literal_data = Container: 
                 len = 36
-                bytes = b'add_parsable_cer'... (truncated, total 36)
-    Container:
-        template_piece = Container:
+                bytes = b'add_parsable_certificates processed ' (total 36)
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.Placeholder
-            field_flags = Container:
+            field_flags = Container: 
                 placeholder_signature = 3
                 precision_indirect = False
                 width_indirect = False
@@ -49,16 +49,16 @@ ListContainer:
             width = None
             precision = None
             arg_index = 0
-    Container:
-        template_piece = Container:
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.StringLiteral
-            literal_data = Container:
+            literal_data = Container: 
                 len = 11
                 bytes = b' valid and ' (total 11)
-    Container:
-        template_piece = Container:
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.Placeholder
-            field_flags = Container:
+            field_flags = Container: 
                 placeholder_signature = 3
                 precision_indirect = False
                 width_indirect = False
@@ -70,13 +70,13 @@ ListContainer:
             width = None
             precision = None
             arg_index = 1
-    Container:
-        template_piece = Container:
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.StringLiteral
-            literal_data = Container:
+            literal_data = Container: 
                 len = 14
                 bytes = b' invalid certs' (total 14)
-    Container:
-        template_piece = Container:
+    Container: 
+        template_piece = Container: 
             template_piece_type = TemplatePieceType.EndIndicator
 ```
